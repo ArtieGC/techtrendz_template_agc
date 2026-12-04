@@ -3,15 +3,33 @@ require_once __DIR__ . "/lib/config.php";
 require_once __DIR__ . "/lib/pdo.php";
 require_once __DIR__ . "/lib/session.php";
 require_once __DIR__ . "/lib/article.php";
+require_once __DIR__ . "/lib/category.php";
 require_once __DIR__ . "/templates/header.php";
 
 // @todo On doit appeler getArticles pour récupérer les articles et faire une boucle pour les afficher
 // $articles = getArticles($pdo);
 $articles = getArticles($pdo);
 
+// Bonus : filtre par catégorie et pagination
+$categories = getCategories($pdo);
+$category = (int)($_GET['category'] ?? 0);
+$page = max(1, (int)($_GET['page'] ?? 1));
+$where = $category ? "WHERE category_id = $category" : "";
+$totalPages = ceil($pdo->query("SELECT COUNT(*) FROM articles $where")->fetchColumn() / 9);
+$offset = ($page - 1) * 9;
+$articles = $pdo->query("SELECT * FROM articles $where ORDER BY id DESC LIMIT 9 OFFSET $offset")->fetchAll(PDO::FETCH_ASSOC);
 ?>
 
 <h1>TechTrendz Actualités</h1>
+<form method="GET" class="d-flex gap-2 my-3">
+    <select name="category" class="form-select">
+        <option value="0">Toutes les catégories</option>
+        <?php foreach ($categories as $c) { ?>
+            <option value="<?= $c['id'] ?>" <?= $category == $c['id'] ? 'selected' : '' ?>><?= $c['name'] ?></option>
+        <?php } ?>
+    </select>
+    <button type="submit" class="btn btn-primary">Filtrer</button>
+</form>
 <?php
 
 
@@ -145,4 +163,9 @@ $articles = getArticles($pdo);
 </div>
 
 <?php } ?>
+<ul class="pagination flex-wrap">
+    <?php for ($i = 1; $i <= $totalPages; $i++) { ?>
+        <li class="page-item <?= $i == $page ? 'active' : '' ?>"><a class="page-link" href="?category=<?= $category ?>&page=<?= $i ?>"><?= $i ?></a></li>
+    <?php } ?>
+</ul>
 <?php require_once __DIR__ . "/templates/footer.php"; ?>
