@@ -19,6 +19,22 @@ function getArticles(PDO $pdo, ?int $limit = null, ?int $page = null):array|bool
     //$query->execute();
     //$result = $query->fetchAll(PDO::FETCH_ASSOC);
     //return $result;
+    $sql = "SELECT * FROM articles ORDER BY id DESC";
+    if ($limit !== null) {
+        $sql .= " LIMIT :limit";
+        if ($page !== null) {
+            $sql .= " OFFSET :offset";
+        }
+    }
+    $query = $pdo->prepare($sql);
+    if ($limit !== null) {
+        $query->bindValue(":limit", $limit, PDO::PARAM_INT);
+        if ($page !== null) {
+            $query->bindValue(":offset", ($page - 1) * $limit, PDO::PARAM_INT);
+        }
+    }
+    $query->execute();
+    return $query->fetchAll(PDO::FETCH_ASSOC);
 }
 
 function getTotalArticles(PDO $pdo):int|bool
@@ -29,6 +45,10 @@ function getTotalArticles(PDO $pdo):int|bool
 
     //$result = $query->fetch(PDO::FETCH_ASSOC);
     //return $result['total'];
+    $query = $pdo->prepare("SELECT COUNT(*) AS total FROM articles");
+    $query->execute();
+    $result = $query->fetch(PDO::FETCH_ASSOC);
+    return (int)$result['total'];
 }
 
 function saveArticle(PDO $pdo, string $title, string $content, ?string $image, int $category_id, ?int $id = null):bool 
@@ -38,6 +58,7 @@ function saveArticle(PDO $pdo, string $title, string $content, ?string $image, i
             @todo si id est null, alors on fait une requête d'insection
         */
         //$query = ...
+        $query = $pdo->prepare("INSERT INTO articles (title, content, image, category_id) VALUES (:title, :content, :image, :category_id)");
     } else {
         /*
             @todo sinon, on fait un update
@@ -46,6 +67,8 @@ function saveArticle(PDO $pdo, string $title, string $content, ?string $image, i
         //$query = ...
         
         //$query->bindValue(':id', $id, $pdo::PARAM_INT);
+        $query = $pdo->prepare("UPDATE articles SET title = :title, content = :content, image = :image, category_id = :category_id WHERE id = :id");
+        $query->bindValue(":id", $id, PDO::PARAM_INT);
     }
 
     // @todo on bind toutes les valeurs communes
@@ -53,6 +76,11 @@ function saveArticle(PDO $pdo, string $title, string $content, ?string $image, i
 
 
     //return $query->execute();  
+    $query->bindValue(":title", $title, PDO::PARAM_STR);
+    $query->bindValue(":content", $content, PDO::PARAM_STR);
+    $query->bindValue(":image", $image, $image === null ? PDO::PARAM_NULL : PDO::PARAM_STR);
+    $query->bindValue(":category_id", $category_id, PDO::PARAM_INT);
+    return $query->execute();
 }
 
 function deleteArticle(PDO $pdo, int $id):bool
@@ -70,4 +98,8 @@ function deleteArticle(PDO $pdo, int $id):bool
         return false;
     }
     */
+    $query = $pdo->prepare("DELETE FROM articles WHERE id = :id");
+    $query->bindValue(":id", $id, PDO::PARAM_INT);
+    $query->execute();
+    return $query->rowCount() > 0;
 }

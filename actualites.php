@@ -1,11 +1,13 @@
 <?php
 require_once __DIR__ . "/lib/config.php";
 require_once __DIR__ . "/lib/pdo.php";
+require_once __DIR__ . "/lib/session.php";
 require_once __DIR__ . "/lib/article.php";
 require_once __DIR__ . "/templates/header.php";
 
 // @todo On doit appeler getArticles pour récupérer les articles et faire une boucle pour les afficher
 // $articles = getArticles($pdo);
+$articles = getArticles($pdo);
 
 ?>
 
@@ -14,6 +16,12 @@ require_once __DIR__ . "/templates/header.php";
 
 
 ?>
+<div class="row text-center">
+    <?php foreach ($articles as $article) {
+        require __DIR__ . "/templates/article_part.php";
+    } ?>
+</div>
+<?php if (false) { // ancien contenu statique, conservé mais non affiché ?>
 <div class="row text-center">
 
     <div class="col-md-4 my-2 d-flex">
@@ -136,4 +144,5 @@ require_once __DIR__ . "/templates/header.php";
 
 </div>
 
+<?php } ?>
 <?php require_once __DIR__ . "/templates/footer.php"; ?>

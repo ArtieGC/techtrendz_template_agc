@@ -23,6 +23,10 @@ $totalArticles = getTotalArticles($pdo);
 $totalPages = ceil($totalArticles / _ADMIN_ITEM_PER_PAGE_);
 
 */
+$page = isset($_GET['page']) ? max(1, (int)$_GET['page']) : 1;
+$articles = getArticles($pdo, _ADMIN_ITEM_PER_PAGE_, $page);
+$totalArticles = getTotalArticles($pdo);
+$totalPages = ceil($totalArticles / _ADMIN_ITEM_PER_PAGE_);
 
 ?>
 
@@ -42,6 +46,15 @@ $totalPages = ceil($totalArticles / _ADMIN_ITEM_PER_PAGE_);
     </tr>
   </thead>
   <tbody>
+    <?php foreach ($articles as $article) { ?>
+    <tr>
+      <th scope="row"><?= $article['id'] ?></th>
+      <td><?= htmlspecialchars($article['title']) ?></td>
+      <td><a href="article.php?id=<?= $article['id'] ?>">Modifier</a>
+        | <a href="article_delete.php?id=<?= $article['id'] ?>" onclick="return confirm('Êtes-vous sûr de vouloir supprimer cet article ?')">Supprimer</a></td>
+    </tr>
+    <?php } ?>
+    <?php if (false) { // ancien contenu statique ?>
     <tr>
       <th scope="row">52</th>
       <td>Les meilleurs outils DevOps</td>
@@ -66,18 +79,24 @@ $totalPages = ceil($totalArticles / _ADMIN_ITEM_PER_PAGE_);
       <td><a href="article.php?id=49">Modifier</a>
         | <a href="article_delete.php?id=49" onclick="return confirm('Êtes-vous sûr de vouloir supprimer cet article ?')">Supprimer</a></td>
     </tr>
+    <?php } ?>
   </tbody>
 </table>
 
 <!-- @todo coder la boucle foreach pour gérer les pages -->
 <nav aria-label="Page navigation example">
   <ul class="pagination">
+    <?php for ($i = 1; $i <= $totalPages; $i++) { ?>
+      <li class="page-item"><a class="page-link <?= $i === $page ? 'active' : '' ?>" href="?page=<?= $i ?>"><?= $i ?></a></li>
+    <?php } ?>
+    <?php if (false) { // ancien contenu statique ?>
     <li class="page-item"><a class="page-link  active" href="?page=1">1 </a>
     </li>
     <li class="page-item"><a class="page-link " href="?page=2"> 2 </a>
     </li>
     <li class="page-item"><a class="page-link " href="?page=3">3 </a>
     </li>
+    <?php } ?>
   </ul>
 </nav>
 
